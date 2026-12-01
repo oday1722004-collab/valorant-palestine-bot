@@ -1,5 +1,24 @@
+const http = require('http');
 const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
-const { token, welcomeChannelId, prefix } = require('./config.json');
+
+const token = process.env.DISCORD_TOKEN;
+const welcomeChannelId = process.env.WELCOME_CHANNEL_ID || '';
+const prefix = process.env.PREFIX || '【PL】★ ';
+
+if (!token) {
+    console.error('❌ خطأ: لم يتم العثور على DISCORD_TOKEN في متغيرات البيئة (Environment Variables).');
+    process.exit(1);
+}
+
+const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bot is running');
+});
+
+const port = process.env.PORT || 3000;
+server.listen(port, () => {
+    console.log(`🌐 HTTP server listening on port ${port}`);
+});
 
 const client = new Client({
     intents: [
@@ -36,6 +55,7 @@ client.on('guildMemberAdd', async (member) => {
     const newNick = formatNickname(baseName);
     await member.setNickname(newNick).catch(() => {});
 
+    if (!welcomeChannelId) return;
     const channel = member.guild.channels.cache.get(welcomeChannelId);
     if (!channel) return;
 
