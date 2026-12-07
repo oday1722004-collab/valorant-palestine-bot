@@ -68,4 +68,14 @@ client.on('guildMemberAdd', async (member) => {
     await channel.send({ embeds: [embed] });
 });
 
-client.login(token);
+client.on('error', (err) => {
+    console.error('❌ خطأ في اتصال البوت:', err);
+});
+
+process.on('unhandledRejection', (err) => {
+    console.error('❌ خطأ غير معالج:', err);
+});
+
+client.login(token).catch((err) => {
+    console.error('❌ فشل تسجيل الدخول بالديسكورد:', err);
+});
